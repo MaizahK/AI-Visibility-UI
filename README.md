@@ -18,6 +18,7 @@ CORS is already enabled there for local development.
 ```bash
 npm run build     # type-checks (tsc -b) then produces a production build in dist/
 npm run preview   # serve the production build locally
+npm run test      # Vitest + React Testing Library unit tests
 ```
 
 ## Framework choice: React + TypeScript
@@ -127,10 +128,21 @@ dashboard listing all profiles and the spec provided no other way to fetch that.
   (`OpportunityChart`) on the profile overview tab.
 - **Pipeline trigger with status feedback**: `PipelineStatus` + `usePipeline` (see above).
 - **Filter/sort controls**: min-score slider + visibility-status dropdown on the Queries
-  view; results come back score-sorted-descending from the API.
+  view filter server-side; the Volume/Difficulty/Opportunity column headers are also
+  clickable to re-sort the currently loaded page client-side (results arrive
+  score-sorted-descending from the API by default).
 - **Navigation**: sidebar (Dashboard / Create Profile) + tab nav within a profile.
 - **Bonus implemented**: dark mode (persisted, system-preference default), pagination
-  component with page-size control.
+  component with page-size control, component unit tests (Vitest + React Testing Library --
+  `QueryTable`'s empty/render/sort/recheck behavior, `RecommendationCard`'s content
+  rendering, `PipelineStatus`'s stage transitions and trigger action).
+
+## AI tools used
+
+Built with Claude Code (Anthropic's CLI agent) for scaffolding, component implementation,
+and this README. All architectural choices (routing structure, state approach, chart choice,
+sync-pipeline UX tradeoff) were directed and reviewed rather than accepted blindly -- see the
+tradeoffs called out throughout this document.
 
 ## Verifying the app
 

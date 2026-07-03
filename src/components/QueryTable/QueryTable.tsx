@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { DiscoveredQuery } from "../../types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -9,6 +9,14 @@ interface Props {
   queries: DiscoveredQuery[];
   onRecheck: (queryUuid: string) => Promise<void>;
 }
+
+type SortKey = "estimated_search_volume" | "competitive_difficulty" | "opportunity_score";
+
+const SORTABLE_COLUMNS: { key: SortKey; label: string }[] = [
+  { key: "estimated_search_volume", label: "Volume" },
+  { key: "competitive_difficulty", label: "Difficulty" },
+  { key: "opportunity_score", label: "Opportunity" },
+];
 
 function OpportunityBar({ score }: { score: number }) {
   const pct = Math.round(score * 100);
@@ -25,6 +33,14 @@ function OpportunityBar({ score }: { score: number }) {
 
 export function QueryTable({ queries, onRecheck }: Props) {
   const [recheckingUuid, setRecheckingUuid] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>("opportunity_score");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+
+  const sortedQueries = useMemo(() => {
+    const copy = [...queries];
+    copy.sort((a, b) => (a[sortKey] - b[sortKey]) * (sortDir === "asc" ? 1 : -1));
+    return copy;
+  }, [queries, sortKey, sortDir]);
 
   if (queries.length === 0) {
     return <EmptyState title="No queries match these filters" description="Try lowering the minimum score or clearing the status filter." />;
@@ -39,21 +55,39 @@ export function QueryTable({ queries, onRecheck }: Props) {
     }
   };
 
+  const toggleSort = (key: SortKey) => {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  };
+
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
           <tr>
             <th className="px-4 py-3 font-medium">Query</th>
-            <th className="px-4 py-3 font-medium">Volume</th>
-            <th className="px-4 py-3 font-medium">Difficulty</th>
-            <th className="px-4 py-3 font-medium">Opportunity</th>
+            {SORTABLE_COLUMNS.map((col) => (
+              <th key={col.key} className="px-4 py-3 font-medium">
+                <button
+                  type="button"
+                  onClick={() => toggleSort(col.key)}
+                  className="inline-flex items-center gap-1 hover:text-slate-800 dark:hover:text-slate-100"
+                >
+                  {col.label}
+                  {sortKey === col.key && <span>{sortDir === "asc" ? "↑" : "↓"}</span>}
+                </button>
+              </th>
+            ))}
             <th className="px-4 py-3 font-medium">Visibility</th>
             <th className="px-4 py-3 font-medium"></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-          {queries.map((q) => (
+          {sortedQueries.map((q) => (
             <tr key={q.query_uuid} className="bg-white dark:bg-slate-900">
               <td className="max-w-xs px-4 py-3">
                 <p className="truncate font-medium text-slate-800 dark:text-slate-100">{q.query_text}</p>
