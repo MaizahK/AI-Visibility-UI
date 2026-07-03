@@ -133,9 +133,12 @@ dashboard listing all profiles and the spec provided no other way to fetch that.
   score-sorted-descending from the API by default).
 - **Navigation**: sidebar (Dashboard / Create Profile) + tab nav within a profile.
 - **Bonus implemented**: dark mode (persisted, system-preference default), pagination
-  component with page-size control, component unit tests (Vitest + React Testing Library --
-  `QueryTable`'s empty/render/sort/recheck behavior, `RecommendationCard`'s content
-  rendering, `PipelineStatus`'s stage transitions and trigger action).
+  component with page-size control, an opportunity-score sparkline inline in each query row
+  (`Sparkline`, fed by the backend's new `score_history` field -- shows "--" until a query
+  has been rechecked at least once, since a single point has no trend to draw), and
+  component unit tests (Vitest + React Testing Library -- `QueryTable`'s empty/render/sort/
+  recheck/sparkline behavior, `RecommendationCard`'s content rendering, `PipelineStatus`'s
+  stage transitions and trigger action).
 
 ## AI tools used
 

@@ -35,6 +35,7 @@ export interface DiscoveredQuery {
   estimated_search_volume: number;
   competitive_difficulty: number;
   opportunity_score: number;
+  score_history: number[];
   domain_visible: boolean;
   visibility_position: number | null;
   visibility_status: VisibilityStatus;

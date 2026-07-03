@@ -14,6 +14,7 @@ function makeQuery(overrides: Partial<DiscoveredQuery>): DiscoveredQuery {
     estimated_search_volume: 1000,
     competitive_difficulty: 50,
     opportunity_score: 0.5,
+    score_history: [0.5],
     domain_visible: false,
     visibility_position: null,
     visibility_status: "not_visible",
@@ -69,5 +70,18 @@ describe("QueryTable", () => {
     await user.click(screen.getByRole("button", { name: /recheck/i }));
 
     expect(onRecheck).toHaveBeenCalledWith("abc-123");
+  });
+
+  it("shows a placeholder instead of a sparkline until a query has more than one score", () => {
+    const queries = [
+      makeQuery({ query_uuid: "single", score_history: [0.4] }),
+      makeQuery({ query_uuid: "multi", score_history: [0.4, 0.6, 0.5] }),
+    ];
+    render(<QueryTable queries={queries} onRecheck={vi.fn()} />);
+
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("--")).toBeInTheDocument();
+    expect(within(rows[1]).queryByText("--")).not.toBeInTheDocument();
+    expect(within(rows[1]).getByRole("img")).toBeInTheDocument();
   });
 });

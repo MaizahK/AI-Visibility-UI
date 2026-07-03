@@ -4,6 +4,7 @@ import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { Spinner } from "../ui/Spinner";
 import { EmptyState } from "../ui/EmptyState";
+import { Sparkline } from "../ui/Sparkline";
 
 interface Props {
   queries: DiscoveredQuery[];
@@ -82,6 +83,7 @@ export function QueryTable({ queries, onRecheck }: Props) {
                 </button>
               </th>
             ))}
+            <th className="px-4 py-3 font-medium">Trend</th>
             <th className="px-4 py-3 font-medium">Visibility</th>
             <th className="px-4 py-3 font-medium"></th>
           </tr>
@@ -97,6 +99,9 @@ export function QueryTable({ queries, onRecheck }: Props) {
               <td className="px-4 py-3 tabular-nums">{q.competitive_difficulty}</td>
               <td className="px-4 py-3">
                 <OpportunityBar score={q.opportunity_score} />
+              </td>
+              <td className="px-4 py-3">
+                <Sparkline values={q.score_history} />
               </td>
               <td className="px-4 py-3">
                 {q.domain_visible ? (
