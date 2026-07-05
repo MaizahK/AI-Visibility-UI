@@ -5,6 +5,7 @@ import type {
   DiscoveredQuery,
   PipelineRun,
   PipelineRunSummary,
+  ProfileInsights,
   QueriesResponse,
   QueryFilters,
 } from "../types";
@@ -83,6 +84,9 @@ export const api = {
   getProfile: (profileUuid: string) =>
     request<BusinessProfile>(`/api/v1/profiles/${profileUuid}`),
 
+  getInsights: (profileUuid: string) =>
+    request<ProfileInsights>(`/api/v1/profiles/${profileUuid}/insights`),
+
   runPipeline: (profileUuid: string) =>
     request<PipelineRunSummary>(`/api/v1/profiles/${profileUuid}/run`, { method: "POST" }),
 
@@ -94,6 +98,7 @@ export const api = {
       `/api/v1/profiles/${profileUuid}/queries${buildQueryString({
         min_score: filters.min_score,
         status: filters.status,
+        search: filters.search,
         page: filters.page,
         per_page: filters.per_page,
       })}`

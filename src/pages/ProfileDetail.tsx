@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, Outlet, useParams } from "react-router-dom";
 import clsx from "clsx";
 import { useProfile } from "../hooks/useProfile";
@@ -5,6 +6,7 @@ import { usePipeline } from "../hooks/usePipeline";
 import { PipelineStatus } from "../components/PipelineStatus/PipelineStatus";
 import { Skeleton } from "../components/ui/Skeleton";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { AIEngineSelect, type AIEngine } from "../components/ui/AIEngineSelect";
 
 const tabs = [
   { to: "", label: "Overview", end: true },
@@ -17,6 +19,7 @@ export function ProfileDetail() {
   const { profileUuid } = useParams<{ profileUuid: string }>();
   const { data: profile, loading, error, refetch } = useProfile(profileUuid);
   const pipeline = usePipeline(profileUuid);
+  const [engine, setEngine] = useState<AIEngine>("ChatGPT 5.2");
 
   const handleTrigger = async () => {
     await pipeline.trigger();
@@ -40,9 +43,10 @@ export function ProfileDetail() {
     <div>
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
-          <h1 className="text-xl font-semibold">{profile.name}</h1>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-50">AI Search Visibility</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {profile.domain} &middot; {profile.industry}
+            Track {profile.name}&apos;s presence in AI-generated answers &middot; {profile.domain} &middot;{" "}
+            {profile.industry}
           </p>
           {profile.competitors.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -54,6 +58,8 @@ export function ProfileDetail() {
             </div>
           )}
         </div>
+
+        <AIEngineSelect value={engine} onChange={setEngine} />
       </div>
 
       <div className="mb-6">
@@ -85,7 +91,7 @@ export function ProfileDetail() {
         ))}
       </nav>
 
-      <Outlet context={{ profile, refetchProfile: refetch }} />
+      <Outlet context={{ profile, refetchProfile: refetch, engine }} />
     </div>
   );
 }

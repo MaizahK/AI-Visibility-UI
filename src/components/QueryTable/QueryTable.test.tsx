@@ -19,6 +19,8 @@ function makeQuery(overrides: Partial<DiscoveredQuery>): DiscoveredQuery {
     visibility_position: null,
     visibility_status: "not_visible",
     visibility_reasoning: null,
+    cited_domains: [],
+    share_of_voice: 0,
     discovered_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
     ...overrides,

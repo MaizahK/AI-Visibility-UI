@@ -40,6 +40,8 @@ export interface DiscoveredQuery {
   visibility_position: number | null;
   visibility_status: VisibilityStatus;
   visibility_reasoning: string | null;
+  cited_domains: string[];
+  share_of_voice: number;
   discovered_at: string;
   updated_at: string;
 }
@@ -89,6 +91,7 @@ export interface QueriesResponse {
 export interface QueryFilters {
   min_score?: number;
   status?: VisibilityStatus;
+  search?: string;
   page?: number;
   per_page?: number;
 }
@@ -99,6 +102,33 @@ export interface CreateProfileInput {
   industry: string;
   description: string;
   competitors: string[];
+}
+
+export interface DomainCount {
+  domain: string;
+  count: number;
+}
+
+export interface BrandEntity extends DomainCount {
+  name: string;
+}
+
+export interface ShareOfVoiceEntry {
+  domain: string;
+  name: string;
+  is_you: boolean;
+  pct: number;
+}
+
+export interface ProfileInsights {
+  total_mentions: number;
+  total_search_volume: number;
+  total_visible_volume: number;
+  total_queries: number;
+  top_source_domains: DomainCount[];
+  top_brand_entities: BrandEntity[];
+  share_of_voice: ShareOfVoiceEntry[];
+  avg_opportunity_score_delta_pct: number | null;
 }
 
 export interface ApiErrorBody {

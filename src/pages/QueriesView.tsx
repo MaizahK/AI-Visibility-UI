@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useQueries } from "../hooks/useQueries";
 import type { VisibilityStatus } from "../types";
 import { QueryTable } from "../components/QueryTable/QueryTable";
+import { OpportunityChart } from "../components/OpportunityChart/OpportunityChart";
 import { Pagination } from "../components/ui/Pagination";
 import { Select } from "../components/ui/Select";
 import { Slider } from "../components/ui/Slider";
@@ -63,6 +64,7 @@ export function QueriesView() {
 
       {!loading && !error && data && (
         <>
+          <OpportunityChart queries={data.queries} />
           <QueryTable queries={data.queries} onRecheck={recheck} />
           <Pagination
             meta={data.pagination}
